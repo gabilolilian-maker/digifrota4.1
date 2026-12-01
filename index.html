@@ -229,8 +229,8 @@
             </div>
 
             <div>
-                <label class="block text-sm font-bold text-gray-700 uppercase mb-1">Foto do Hodômetro (Obrigatório):</label>
-                <input type="file" id="encerrar-foto" accept="image/*" capture="environment" class="w-full border rounded-xl p-3 text-base bg-gray-50 outline-none" onchange="comprimirFoto(this)" required>
+                <label class="block text-sm font-bold text-gray-700 uppercase mb-1">Foto do Hodômetro (Opcional — Câmera ou Galeria):</label>
+                <input type="file" id="encerrar-foto" accept="image/*" class="w-full border rounded-xl p-3 text-base bg-gray-50 outline-none" onchange="comprimirFoto(this)">
                 <span id="status-foto" class="text-sm text-green-600 font-bold hidden mt-1">✅ Foto Anexada e OK</span>
             </div>
 
@@ -553,6 +553,9 @@
                     img.src = e.target.result;
                 }
                 reader.readAsDataURL(input.files[0]);
+            } else {
+                fotoBase64 = "";
+                document.getElementById('status-foto').classList.add('hidden');
             }
         }
 
@@ -561,11 +564,6 @@
 
             if(isNaN(kmChegadaDigitado)) {
                 mostrarAlerta("Por favor, informe o KM de chegada.");
-                return;
-            }
-
-            if (!fotoBase64) {
-                mostrarAlerta("A foto do hodômetro é obrigatória para encerrar a viagem!");
                 return;
             }
 
