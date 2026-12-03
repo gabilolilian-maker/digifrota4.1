@@ -228,10 +228,29 @@
                 </select>
             </div>
 
-            <div>
-                <label class="block text-sm font-bold text-gray-700 uppercase mb-1">Foto do Hodômetro (Opcional — Câmera ou Galeria):</label>
-                <input type="file" id="encerrar-foto" accept="image/*" class="w-full border rounded-xl p-3 text-base bg-gray-50 outline-none" onchange="comprimirFoto(this)">
-                <span id="status-foto" class="text-sm text-green-600 font-bold hidden mt-1">✅ Foto Anexada e OK</span>
+            <!-- OPÇÕES DE FOTO (OPCIONAL: CÂMERA NA HORA OU GALERIA) -->
+            <div class="bg-gray-50 border rounded-xl p-3.5 space-y-2.5">
+                <label class="block text-sm font-bold text-gray-700 uppercase">Foto do Hodômetro (Opcional):</label>
+                
+                <!-- Inputs ocultos separados para Câmera direta e Galeria -->
+                <input type="file" id="encerrar-foto-camera" accept="image/*" capture="environment" class="hidden" onchange="comprimirFoto(this, 'Câmera')">
+                <input type="file" id="encerrar-foto-galeria" accept="image/*" class="hidden" onchange="comprimirFoto(this, 'Galeria')">
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="document.getElementById('encerrar-foto-camera').click()" class="bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 px-3 rounded-xl text-sm shadow flex items-center justify-center space-x-2 transition">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Tirar Foto Agora</span>
+                    </button>
+                    <button type="button" onclick="document.getElementById('encerrar-foto-galeria').click()" class="bg-white hover:bg-gray-100 text-blue-900 border-2 border-blue-900 font-bold py-3 px-3 rounded-xl text-sm flex items-center justify-center space-x-2 transition">
+                        <i class="fa-solid fa-images"></i>
+                        <span>Da Galeria</span>
+                    </button>
+                </div>
+
+                <div id="status-foto" class="hidden flex items-center justify-between bg-green-50 border border-green-300 rounded-xl px-3 py-2 text-sm text-green-700 font-bold">
+                    <span id="texto-status-foto">✅ Foto Anexada</span>
+                    <button type="button" onclick="limparFotoAnexada()" class="text-xs text-red-600 hover:underline font-bold ml-2">Remover</button>
+                </div>
             </div>
 
             <div>
@@ -534,14 +553,21 @@
             }
         }
 
+        function limparFotoAnexada() {
+            fotoBase64 = "";
+            let camInput = document.getElementById('encerrar-foto-camera');
+            let galInput = document.getElementById('encerrar-foto-galeria');
+            if (camInput) camInput.value = "";
+            if (galInput) galInput.value = "";
+            document.getElementById('status-foto').classList.add('hidden');
+        }
+
         function abrirModalEncerrar(frota, kmSaida) {
             document.getElementById('encerrar-frota').value = frota;
             viagemSelecionadaKmInicial = parseFloat(kmSaida) || 0;
             document.getElementById('modal-encerrar-titulo').innerText = `Encerrar - Frota ${frota}`;
             document.getElementById('encerrar-km').value = "";
-            document.getElementById('encerrar-foto').value = "";
-            fotoBase64 = "";
-            document.getElementById('status-foto').classList.add('hidden');
+            limparFotoAnexada();
             document.getElementById('modal-encerrar').classList.remove('hidden');
         }
 
@@ -549,7 +575,7 @@
             document.getElementById('modal-encerrar').classList.add('hidden');
         }
 
-        function comprimirFoto(input) {
+        function comprimirFoto(input, origem) {
             if (input.files && input.files[0]) {
                 let reader = new FileReader();
                 reader.onload = function (e) {
@@ -563,14 +589,12 @@
                         canvas.height = altura;
                         ctx.drawImage(img, 0, 0, largura, altura);
                         fotoBase64 = canvas.toDataURL('image/jpeg', 0.5);
+                        document.getElementById('texto-status-foto').innerText = `✅ Foto Anexada (${origem})`;
                         document.getElementById('status-foto').classList.remove('hidden');
                     }
                     img.src = e.target.result;
                 }
                 reader.readAsDataURL(input.files[0]);
-            } else {
-                fotoBase64 = "";
-                document.getElementById('status-foto').classList.add('hidden');
             }
         }
 
