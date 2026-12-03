@@ -319,6 +319,7 @@
             if (aba === 'saida') {
                 document.getElementById('aba-saida').classList.remove('hidden');
                 document.getElementById('nav-saida').className = "flex flex-col items-center text-blue-900 font-bold";
+                aplicarMotoristaPadraoNoCampo1();
             } else if (aba === 'andamento') {
                 document.getElementById('aba-andamento').classList.remove('hidden');
                 document.getElementById('nav-andamento').className = "flex flex-col items-center text-blue-900 font-bold";
@@ -326,6 +327,22 @@
             } else if (aba === 'guincho') {
                 document.getElementById('aba-guincho').classList.remove('hidden');
                 document.getElementById('nav-guincho').className = "flex flex-col items-center text-blue-900 font-bold";
+            }
+        }
+
+        function aplicarMotoristaPadraoNoCampo1() {
+            var nomeSalvo = (localStorage.getItem('digifrota_motorista') || '').trim();
+            var selectM1 = document.getElementById('motorista1');
+            if (!selectM1 || !nomeSalvo) return;
+
+            var alvo = nomeSalvo.toLowerCase();
+            for (var i = 0; i < selectM1.options.length; i++) {
+                var optValor = (selectM1.options[i].value || '').trim().toLowerCase();
+                var optTexto = (selectM1.options[i].text || '').trim().toLowerCase();
+                if (optValor === alvo || optTexto === alvo) {
+                    selectM1.selectedIndex = i;
+                    return;
+                }
             }
         }
 
@@ -369,6 +386,7 @@
                     `;
                 });
                 carregarPerfilSalvo();
+                aplicarMotoristaPadraoNoCampo1();
             } catch (erro) {
                 console.error("Erro ao carregar dados:", erro);
             }
@@ -388,7 +406,6 @@
             let encontrada = dadosGlobais.frotas.find(f => f.frota == frotaSel);
             if (encontrada && encontrada.kmAtual) {
                 document.getElementById('kmSaida').value = encontrada.kmAtual;
-                // Mantemos o dataset apenas para preenchimento automático, mas não usamos mais para travar
                 document.getElementById('kmSaida').dataset.kmUltimo = encontrada.kmAtual;
             } else {
                 document.getElementById('kmSaida').dataset.kmUltimo = "";
@@ -416,9 +433,6 @@
 
             let kmInput = document.getElementById('kmSaida');
             let kmAtualDigitado = parseFloat(kmInput.value);
-
-            // TRAVA DO KM HISTÓRICO REMOVIDA AQUI! 
-            // O sistema agora avança diretamente para processar o envio independentemente de o KM ser menor que o anterior.
 
             processarEnvioSaida(destinosSelecionados, kmAtualDigitado, "");
         }
@@ -468,6 +482,7 @@
                 document.getElementById('detalhes-checklist').classList.add('hidden');
                 preencherDataHoraAtual();
                 carregarPerfilSalvo();
+                aplicarMotoristaPadraoNoCampo1();
                 alternarAba('andamento');
             } catch (erro) {
                 mostrarAlerta("Erro ao registrar saída: " + erro);
@@ -630,6 +645,7 @@
             localStorage.setItem('digifrota_motorista', nome);
             localStorage.setItem('digifrota_telefone', tel);
             carregarPerfilSalvo();
+            aplicarMotoristaPadraoNoCampo1();
             fecharModalPerfil();
             mostrarAlerta("Perfil salvo com sucesso!");
         }
