@@ -61,7 +61,7 @@
         <section id="sec-geral" class="space-y-6">
             <h2 class="text-xl font-bold text-blue-900 border-b pb-2">Visão Geral da Frota</h2>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div id="card-em-curso" class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-blue-900 cursor-pointer hover:shadow-xl transition transform hover:-translate-y-1">
                     <div class="flex justify-between items-center">
                         <div>
@@ -75,6 +75,19 @@
                     <p class="text-xs text-blue-600 font-semibold mt-4 flex items-center">
                         <i class="fa-solid fa-circle-info mr-1"></i> Clique para ver detalhes dos trajetos
                     </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-indigo-600">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <span class="text-xs text-gray-400 block uppercase font-bold tracking-wider">KM no Mês Atual</span>
+                            <h2 id="km-mes-atual" class="text-3xl font-extrabold text-indigo-700 mt-1">-</h2>
+                        </div>
+                        <div class="bg-indigo-50 text-indigo-700 p-4 rounded-2xl">
+                            <i class="fa-solid fa-calendar-day text-2xl"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 font-medium mt-4">Viagens concluídas no mês corrente</p>
                 </div>
 
                 <div class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-green-600">
@@ -112,7 +125,7 @@
             <h2 class="text-xl font-bold text-red-600 border-b pb-2 flex items-center">
                 <i class="fa-solid fa-triangle-exclamation mr-2"></i> Relatório de Manutenção e Troca de Óleo
             </h2>
-            <p class="text-sm text-gray-600">Veículos que necessitam de intervenção ou acompanhamento de óleo:</p>
+            <p class="text-sm text-gray-600">Veículos com troca de óleo vencida ou em atenção (limite de acompanhamento de 1.000 km):</p>
             
             <!-- GRADE DE CARDS QUADRADOS -->
             <div id="lista-alertas-oleo-pagina" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -185,8 +198,11 @@
                     viagensAtivasCache = dados.viagensEmCurso || [];
                     document.getElementById('qtd-em-curso').innerText = viagensAtivasCache.length;
 
-                    var totalKm = dados.totalKmGeral || 0;
-                    document.getElementById('total-km-geral').innerText = totalKm.toLocaleString('pt-BR') + " km";
+                    var kmMes = Number(dados.kmMesAtual) || 0;
+                    document.getElementById('km-mes-atual').innerText = Math.round(kmMes).toLocaleString('pt-BR') + " km";
+
+                    var totalKm = Number(dados.totalKmGeral) || 0;
+                    document.getElementById('total-km-geral').innerText = Math.round(totalKm).toLocaleString('pt-BR') + " km";
 
                     var alertas = dados.alertasOleo || [];
                     document.getElementById('qtd-alertas-oleo').innerText = alertas.length;
@@ -253,14 +269,26 @@
                 return;
             }
 
+            var maiorKm = Math.max.apply(null, ranking.map(function(item) {
+                return Number(item.km) || 0;
+            }));
+            if (maiorKm <= 0) maiorKm = 1;
+
             ranking.forEach(function(item, index) {
                 var posicao = index + 1;
                 var medalha = posicao === 1 ? '🥇 ' : posicao === 2 ? '🥈 ' : posicao === 3 ? '🥉 ' : '#' + posicao + ' ';
+                var kmNum = Math.round(Number(item.km) || 0);
+                var percentual = Math.max(4, Math.min(100, Math.round((kmNum / maiorKm) * 100)));
 
                 container.innerHTML += 
-                    '<div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border">' +
-                        '<span class="font-bold text-gray-800 text-sm">' + medalha + item.motorista + '</span>' +
-                        '<span class="bg-green-100 text-green-800 font-extrabold text-xs px-3 py-1 rounded-full">' + Math.round(item.km).toLocaleString('pt-BR') + ' km</span>' +
+                    '<div class="p-3.5 bg-gray-50 rounded-xl border space-y-2">' +
+                        '<div class="flex justify-between items-center">' +
+                            '<span class="font-bold text-gray-800 text-sm">' + medalha + item.motorista + '</span>' +
+                            '<span class="bg-green-100 text-green-800 font-extrabold text-xs px-3 py-1 rounded-full">' + kmNum.toLocaleString('pt-BR') + ' km</span>' +
+                        '</div>' +
+                        '<div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">' +
+                            '<div class="bg-green-600 h-2.5 rounded-full transition-all duration-300" style="width: ' + percentual + '%"></div>' +
+                        '</div>' +
                     '</div>';
             });
         }
@@ -274,16 +302,29 @@
                 return;
             }
 
+            var maiorKm = Math.max.apply(null, frotas.map(function(item) {
+                return Number(item.km) || 0;
+            }));
+            if (maiorKm <= 0) maiorKm = 1;
+
             frotas.forEach(function(item) {
+                var kmNum = Math.round(Number(item.km) || 0);
+                var percentual = Math.max(4, Math.min(100, Math.round((kmNum / maiorKm) * 100)));
+
                 container.innerHTML += 
-                    '<div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border">' +
-                        '<span class="font-bold text-blue-900 text-sm"><i class="fa-solid fa-truck text-blue-700 mr-2"></i>Frota ' + item.frota + '</span>' +
-                        '<span class="bg-blue-100 text-blue-900 font-extrabold text-xs px-3 py-1 rounded-full">' + Math.round(item.km).toLocaleString('pt-BR') + ' km</span>' +
+                    '<div class="p-3.5 bg-gray-50 rounded-xl border space-y-2">' +
+                        '<div class="flex justify-between items-center">' +
+                            '<span class="font-bold text-blue-900 text-sm"><i class="fa-solid fa-truck text-blue-700 mr-2"></i>Frota ' + item.frota + '</span>' +
+                            '<span class="bg-blue-100 text-blue-900 font-extrabold text-xs px-3 py-1 rounded-full">' + kmNum.toLocaleString('pt-BR') + ' km</span>' +
+                        '</div>' +
+                        '<div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">' +
+                            '<div class="bg-blue-900 h-2.5 rounded-full transition-all duration-300" style="width: ' + percentual + '%"></div>' +
+                        '</div>' +
                     '</div>';
             });
         }
 
-      function renderizarAlertasOleo(alertas) {
+        function renderizarAlertasOleo(alertas) {
             var container = document.getElementById('lista-alertas-oleo-pagina');
             container.innerHTML = "";
 
