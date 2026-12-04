@@ -3,182 +3,258 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - DigiFrota 4.1</title>
+    <title>DigiFrota — Painel Administrativo</title>
+    <link rel="icon" type="image/png" href="icon.jpg">
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="bg-gray-100 font-sans text-base min-h-screen flex flex-col md:flex-row">
+<body class="bg-gray-100 text-gray-800 font-sans min-h-screen flex flex-col lg:flex-row">
 
-    <!-- MENU LATERAL (SIDEBAR) -->
-    <aside id="sidebar" class="bg-blue-900 text-white w-full md:w-64 flex-shrink-0 flex flex-col justify-between p-4 shadow-xl">
+    <!-- MENU LATERAL -->
+    <aside class="bg-blue-950 bg-blue-900 text-white w-full lg:w-64 flex-shrink-0 flex flex-col justify-between p-5 shadow-xl">
         <div>
-            <div class="flex items-center space-x-3 p-2 mb-6 border-b border-blue-800">
-                <div class="bg-white p-2 rounded-xl text-blue-900 shadow">
-                    <i class="fa-solid fa-chart-pie text-xl"></i>
+            <div class="flex items-center space-x-3 pb-5 mb-5 border-b border-blue-800">
+                <div class="bg-white text-blue-900 p-2.5 rounded-xl shadow">
+                    <i class="fa-solid fa-gauge-high text-xl"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg font-extrabold tracking-wide">DigiFrota</h1>
-                    <p class="text-xs text-blue-200 uppercase font-semibold">Painel Gestão</p>
+                    <h1 class="text-lg font-extrabold tracking-wide leading-tight">DigiFrota</h1>
+                    <p class="text-xs text-blue-200 uppercase font-semibold">Saúde Araçatuba</p>
                 </div>
             </div>
 
-            <nav class="space-y-2">
-                <button onclick="navegarPara('geral')" id="nav-geral" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-semibold text-sm bg-blue-800 text-white shadow hover:bg-blue-700 transition">
-                    <i class="fa-solid fa-house w-5"></i>
+            <nav class="space-y-1.5" aria-label="Navegação do painel">
+                <button type="button" onclick="irParaSecao('geral')" id="menu-geral" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-bold bg-blue-800 text-white shadow transition">
+                    <i class="fa-solid fa-chart-line w-5 text-center"></i>
                     <span>Visão Geral</span>
                 </button>
 
-                <button onclick="navegarPara('oleo')" id="nav-oleo" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-semibold text-sm text-blue-200 hover:bg-blue-800 hover:text-white transition">
-                    <i class="fa-solid fa-oil-can w-5"></i>
-                    <span>Troca de Óleo</span>
+                <button type="button" onclick="irParaSecao('oleo')" id="menu-oleo" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-blue-200 hover:bg-blue-800 hover:text-white transition">
+                    <span class="flex items-center space-x-3">
+                        <i class="fa-solid fa-oil-can w-5 text-center"></i>
+                        <span>Troca de Óleo</span>
+                    </span>
+                    <span id="badge-menu-oleo" class="bg-red-600 text-white text-xs font-extrabold px-2 py-0.5 rounded-full hidden">0</span>
                 </button>
 
-                <button onclick="navegarPara('frotas')" id="nav-frotas" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-semibold text-sm text-blue-200 hover:bg-blue-800 hover:text-white transition">
-                    <i class="fa-solid fa-truck w-5"></i>
+                <button type="button" onclick="irParaSecao('frotas')" id="menu-frotas" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold text-blue-200 hover:bg-blue-800 hover:text-white transition">
+                    <i class="fa-solid fa-truck-medical w-5 text-center"></i>
                     <span>KM por Frota</span>
                 </button>
 
-                <button onclick="navegarPara('motoristas')" id="nav-motoristas" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-semibold text-sm text-blue-200 hover:bg-blue-800 hover:text-white transition">
-                    <i class="fa-solid fa-id-card w-5"></i>
+                <button type="button" onclick="irParaSecao('motoristas')" id="menu-motoristas" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold text-blue-200 hover:bg-blue-800 hover:text-white transition">
+                    <i class="fa-solid fa-users w-5 text-center"></i>
                     <span>KM por Motorista</span>
                 </button>
             </nav>
         </div>
 
-        <div class="pt-4 border-t border-blue-800 text-xs text-blue-300 text-center">
-            <p id="data-hoje" class="font-medium mb-2"></p>
-            <button id="btn-atualizar" class="w-full bg-blue-800 hover:bg-blue-700 text-white py-2 rounded-xl font-semibold flex items-center justify-center space-x-2 transition shadow">
-                <i class="fa-solid fa-rotate"></i>
+        <div class="pt-5 mt-6 border-t border-blue-800 space-y-3">
+            <div class="text-xs text-blue-200 space-y-0.5">
+                <p id="texto-data-atual" class="font-semibold"></p>
+                <p id="texto-ultima-sync" class="text-blue-300">Aguardando sincronização...</p>
+            </div>
+
+            <button type="button" id="btn-sincronizar" onclick="carregarPainel()" class="w-full bg-blue-800 hover:bg-blue-700 text-white text-sm font-bold py-2.5 px-4 rounded-xl flex items-center justify-center space-x-2 shadow transition">
+                <i id="icone-sincronizar" class="fa-solid fa-rotate"></i>
                 <span>Atualizar Dados</span>
             </button>
         </div>
     </aside>
 
-    <!-- CONTEÚDO PRINCIPAL -->
-    <main class="flex-grow p-6 overflow-y-auto max-w-7xl mx-auto w-full">
+    <!-- ÁREA PRINCIPAL -->
+    <main class="flex-1 p-5 md:p-8 max-w-7xl w-full mx-auto space-y-6">
 
-        <!-- SEÇÃO 1: VISÃO GERAL -->
-        <section id="sec-geral" class="space-y-6">
-            <h2 class="text-xl font-bold text-blue-900 border-b pb-2">Visão Geral da Frota</h2>
+        <!-- BARRA SUPERIOR DE STATUS -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white px-5 py-3.5 rounded-2xl shadow-sm border border-gray-200">
+            <div class="flex items-center space-x-2.5">
+                <span id="indicador-status" class="inline-block w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+                <span id="texto-status" class="text-sm font-semibold text-gray-700">Carregando indicadores...</span>
+            </div>
+            <span id="resumo-oleo-topo" class="text-xs font-bold text-gray-500"></span>
+        </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div id="card-em-curso" class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-blue-900 cursor-pointer hover:shadow-xl transition transform hover:-translate-y-1">
-                    <div class="flex justify-between items-center">
+        <!-- 1. VISÃO GERAL -->
+        <section id="secao-geral" class="space-y-6">
+            <div>
+                <h2 class="text-2xl font-extrabold text-blue-900">Visão Geral</h2>
+                <p class="text-sm text-gray-500">Indicadores operacionais da frota e manutenção preventiva</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+                <!-- Frotas em Operação -->
+                <div onclick="abrirModalOperacao()" role="button" tabindex="0" class="bg-white p-5 rounded-2xl shadow-sm hover:shadow-md border-t-4 border-blue-900 cursor-pointer transition flex flex-col justify-between">
+                    <div class="flex items-start justify-between">
                         <div>
-                            <span class="text-xs text-gray-400 block uppercase font-bold tracking-wider">Frotas em Operação</span>
-                            <h2 id="qtd-em-curso" class="text-3xl font-extrabold text-blue-900 mt-1">-</h2>
+                            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Em Operação</span>
+                            <p id="kpi-em-curso" class="text-3xl font-extrabold text-blue-900 mt-1">0</p>
                         </div>
-                        <div class="bg-blue-50 text-blue-900 p-4 rounded-2xl">
-                            <i class="fa-solid fa-truck-fast text-2xl"></i>
+                        <div class="bg-blue-50 text-blue-900 p-3 rounded-xl">
+                            <i class="fa-solid fa-truck-fast text-xl"></i>
                         </div>
                     </div>
-                    <p class="text-xs text-blue-600 font-semibold mt-4 flex items-center">
-                        <i class="fa-solid fa-circle-info mr-1"></i> Clique para ver detalhes dos trajetos
+                    <p class="text-xs font-semibold text-blue-700 mt-4">
+                        <i class="fa-solid fa-up-right-from-square mr-1"></i> Ver viagens em andamento
                     </p>
                 </div>
 
-                <div class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-indigo-600">
-                    <div class="flex justify-between items-center">
+                <!-- KM no Mês Atual -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-t-4 border-indigo-600 flex flex-col justify-between">
+                    <div class="flex items-start justify-between">
                         <div>
-                            <span class="text-xs text-gray-400 block uppercase font-bold tracking-wider">KM no Mês Atual</span>
-                            <h2 id="km-mes-atual" class="text-3xl font-extrabold text-indigo-700 mt-1">-</h2>
+                            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">KM Mês Atual</span>
+                            <p id="kpi-km-mes" class="text-3xl font-extrabold text-indigo-700 mt-1">0 km</p>
                         </div>
-                        <div class="bg-indigo-50 text-indigo-700 p-4 rounded-2xl">
-                            <i class="fa-solid fa-calendar-day text-2xl"></i>
+                        <div class="bg-indigo-50 text-indigo-700 p-3 rounded-xl">
+                            <i class="fa-solid fa-calendar-check text-xl"></i>
                         </div>
                     </div>
-                    <p class="text-xs text-gray-500 font-medium mt-4">Viagens concluídas no mês corrente</p>
+                    <p class="text-xs text-gray-500 mt-4">Acumulado no mês corrente</p>
                 </div>
 
-                <div class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-green-600">
-                    <div class="flex justify-between items-center">
+                <!-- Total KM Rodado -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-t-4 border-green-600 flex flex-col justify-between">
+                    <div class="flex items-start justify-between">
                         <div>
-                            <span class="text-xs text-gray-400 block uppercase font-bold tracking-wider">Total KM Rodado</span>
-                            <h2 id="total-km-geral" class="text-3xl font-extrabold text-green-700 mt-1">-</h2>
+                            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Total KM Rodado</span>
+                            <p id="kpi-km-total" class="text-3xl font-extrabold text-green-700 mt-1">0 km</p>
                         </div>
-                        <div class="bg-green-50 text-green-700 p-4 rounded-2xl">
-                            <i class="fa-solid fa-road text-2xl"></i>
+                        <div class="bg-green-50 text-green-700 p-3 rounded-xl">
+                            <i class="fa-solid fa-road text-xl"></i>
                         </div>
                     </div>
-                    <p class="text-xs text-gray-500 font-medium mt-4">Soma das viagens concluídas</p>
+                    <p class="text-xs text-gray-500 mt-4">Total de viagens concluídas</p>
                 </div>
 
-                <div onclick="navegarPara('oleo')" class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-red-600 cursor-pointer hover:shadow-xl transition transform hover:-translate-y-1">
-                    <div class="flex justify-between items-center">
+                <!-- Alertas de Óleo -->
+                <div onclick="irParaSecao('oleo')" role="button" tabindex="0" class="bg-white p-5 rounded-2xl shadow-sm hover:shadow-md border-t-4 border-red-600 cursor-pointer transition flex flex-col justify-between">
+                    <div class="flex items-start justify-between">
                         <div>
-                            <span class="text-xs text-gray-400 block uppercase font-bold tracking-wider">Trocas de Óleo Pendentes</span>
-                            <h2 id="qtd-alertas-oleo" class="text-3xl font-extrabold text-red-600 mt-1">-</h2>
+                            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Alertas de Óleo</span>
+                            <p id="kpi-alertas-oleo" class="text-3xl font-extrabold text-red-600 mt-1">0</p>
                         </div>
-                        <div class="bg-red-50 text-red-600 p-4 rounded-2xl">
-                            <i class="fa-solid fa-oil-can text-2xl"></i>
+                        <div class="bg-red-50 text-red-600 p-3 rounded-xl">
+                            <i class="fa-solid fa-oil-can text-xl"></i>
                         </div>
                     </div>
-                    <p class="text-xs text-red-600 font-semibold mt-4 flex items-center">
-                        <i class="fa-solid fa-arrow-right mr-1"></i> Ver veículos no menu Troca de Óleo
+                    <p id="kpi-oleo-detalhe" class="text-xs font-semibold text-red-600 mt-4">
+                        0 vencidos • 0 atenção
                     </p>
                 </div>
             </div>
-        </section>
 
-        <!-- SEÇÃO 2: DEDICADA A TROCA DE ÓLEO (CARDS LADO A LADO) -->
-        <section id="sec-oleo" class="space-y-6 hidden">
-            <h2 class="text-xl font-bold text-red-600 border-b pb-2 flex items-center">
-                <i class="fa-solid fa-triangle-exclamation mr-2"></i> Relatório de Manutenção e Troca de Óleo
-            </h2>
-            <p class="text-sm text-gray-600">Veículos com troca de óleo vencida ou em atenção (limite de acompanhamento de 1.000 km):</p>
-            
-            <!-- GRADE DE CARDS QUADRADOS -->
-            <div id="lista-alertas-oleo-pagina" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <p class="text-sm text-gray-500 text-center py-4 col-span-full">A carregar alertas...</p>
-            </div>
-        </section>
+            <!-- PRÉVIA RÁPIDA NA VISÃO GERAL -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-4">
+                    <div class="flex items-center justify-between border-b pb-3">
+                        <h3 class="font-bold text-blue-900 flex items-center">
+                            <i class="fa-solid fa-triangle-exclamation text-red-600 mr-2"></i> Troca de Óleo Prioritária
+                        </h3>
+                        <button type="button" onclick="irParaSecao('oleo')" class="text-xs font-bold text-blue-800 hover:underline">Ver todos</button>
+                    </div>
+                    <div id="previa-oleo" class="space-y-2.5">
+                        <p class="text-sm text-gray-400 py-4 text-center">Carregando...</p>
+                    </div>
+                </div>
 
-        <!-- SEÇÃO 3: KM POR FROTA -->
-        <section id="sec-frotas" class="space-y-6 hidden">
-            <h2 class="text-xl font-bold text-blue-900 border-b pb-2 flex items-center">
-                <i class="fa-solid fa-truck mr-2"></i> Detalhamento de KM Rodado por Frota
-            </h2>
-            <div class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-blue-900">
-                <div id="lista-km-frota" class="space-y-3 max-h-[600px] overflow-y-auto pr-2">
-                    <p class="text-sm text-gray-500 text-center py-4">A carregar frotas...</p>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-4">
+                    <div class="flex items-center justify-between border-b pb-3">
+                        <h3 class="font-bold text-blue-900 flex items-center">
+                            <i class="fa-solid fa-trophy text-yellow-500 mr-2"></i> Top 5 Motoristas (KM)
+                        </h3>
+                        <button type="button" onclick="irParaSecao('motoristas')" class="text-xs font-bold text-blue-800 hover:underline">Ver ranking completo</button>
+                    </div>
+                    <div id="previa-motoristas" class="space-y-3">
+                        <p class="text-sm text-gray-400 py-4 text-center">Carregando...</p>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- SEÇÃO 4: KM POR MOTORISTA -->
-        <section id="sec-motoristas" class="space-y-6 hidden">
-            <h2 class="text-xl font-bold text-blue-900 border-b pb-2 flex items-center">
-                <i class="fa-solid fa-trophy text-yellow-500 mr-2"></i> Ranking de KM Rodado por Motorista
-            </h2>
-            <div class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-blue-900">
-                <div id="lista-ranking-pagina" class="space-y-3 max-h-[600px] overflow-y-auto pr-2">
-                    <p class="text-sm text-gray-500 text-center py-4">A carregar ranking...</p>
+        <!-- 2. TROCA DE ÓLEO -->
+        <section id="secao-oleo" class="space-y-6 hidden">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-red-600">Troca de Óleo</h2>
+                    <p class="text-sm text-gray-500">Veículos vencidos ou dentro da faixa de atenção (até 1.000 km)</p>
                 </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="filtrarOleo('todos')" id="filtro-oleo-todos" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-900 text-white shadow transition">
+                        Todos
+                    </button>
+                    <button type="button" onclick="filtrarOleo('vencido')" id="filtro-oleo-vencido" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-red-700 border border-red-200 hover:bg-red-50 transition">
+                        Vencidos
+                    </button>
+                    <button type="button" onclick="filtrarOleo('atencao')" id="filtro-oleo-atencao" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-amber-700 border border-amber-200 hover:bg-amber-50 transition">
+                        Atenção
+                    </button>
+                </div>
+            </div>
+
+            <div id="grade-oleo" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <p class="text-sm text-gray-400 col-span-full text-center py-6">Carregando alertas de óleo...</p>
+            </div>
+        </section>
+
+        <!-- 3. KM POR FROTA -->
+        <section id="secao-frotas" class="space-y-6 hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-blue-900">KM por Frota</h2>
+                    <p class="text-sm text-gray-500">Quilometragem acumulada por veículo</p>
+                </div>
+                <div class="relative w-full sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass text-gray-400 text-sm absolute left-3.5 top-3"></i>
+                    <input type="text" id="busca-frota" oninput="renderizarFrotas()" placeholder="Filtrar número da frota..." class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-900 outline-none">
+                </div>
+            </div>
+
+            <div id="lista-frotas" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-3">
+                <p class="text-sm text-gray-400 text-center py-6">Carregando dados por frota...</p>
+            </div>
+        </section>
+
+        <!-- 4. KM POR MOTORISTA -->
+        <section id="secao-motoristas" class="space-y-6 hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-blue-900">KM por Motorista</h2>
+                    <p class="text-sm text-gray-500">Ranking de quilometragem por motorista</p>
+                </div>
+                <div class="relative w-full sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass text-gray-400 text-sm absolute left-3.5 top-3"></i>
+                    <input type="text" id="busca-motorista" oninput="renderizarMotoristas()" placeholder="Buscar motorista..." class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-900 outline-none">
+                </div>
+            </div>
+
+            <div id="lista-motoristas" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-3">
+                <p class="text-sm text-gray-400 text-center py-6">Carregando ranking de motoristas...</p>
             </div>
         </section>
 
     </main>
 
-    <!-- MODAL FROTAS EM OPERAÇÃO (CABEÇALHO FIXO E CORPO COM ROLAGEM) -->
-    <div id="modal-ativas" class="fixed inset-0 bg-black bg-opacity-60 hidden flex justify-center items-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl flex flex-col max-h-[85vh] overflow-hidden relative">
-            
-            <!-- CABEÇALHO DO MODAL (FIXO) -->
-            <div class="flex justify-between items-center border-b p-6 pb-4 bg-white z-10 flex-shrink-0">
-                <h3 class="text-lg font-bold text-blue-900 flex items-center">
+    <!-- MODAL FROTAS EM OPERAÇÃO -->
+    <div id="modal-operacao" class="fixed inset-0 bg-black bg-opacity-60 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b bg-white">
+                <h3 class="text-lg font-extrabold text-blue-900 flex items-center">
                     <i class="fa-solid fa-truck-fast mr-2"></i> Frotas em Operação
                 </h3>
-                <button id="btn-fechar-modal-x" class="text-gray-400 hover:text-red-600 text-2xl font-bold px-2 py-1 transition focus:outline-none">&times;</button>
+                <button type="button" onclick="fecharModalOperacao()" class="text-gray-400 hover:text-red-600 text-2xl font-bold px-2 leading-none">&times;</button>
             </div>
 
-            <!-- CONTEÚDO COM ROLAGEM PRÓPRIA -->
-            <div id="modal-lista-conteudo" class="p-6 space-y-3 overflow-y-auto flex-grow">
-                <p class="text-sm text-gray-500 text-center py-4">A carregar...</p>
+            <div class="px-6 pt-4">
+                <input type="text" id="busca-operacao" oninput="renderizarModalOperacao()" placeholder="Filtrar por frota, motorista ou destino..." class="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-900 outline-none">
             </div>
 
-            <!-- RODAPÉ DO MODAL (FIXO) -->
-            <div class="p-4 border-t bg-gray-50 flex justify-end flex-shrink-0">
-                <button id="btn-fechar-modal" class="bg-blue-900 hover:bg-blue-800 text-white font-bold px-6 py-2 rounded-xl text-sm shadow transition">
+            <div id="conteudo-modal-operacao" class="p-6 space-y-3 overflow-y-auto flex-1">
+                <p class="text-sm text-gray-400 text-center py-4">Carregando...</p>
+            </div>
+
+            <div class="px-6 py-3.5 border-t bg-gray-50 flex justify-end">
+                <button type="button" onclick="fecharModalOperacao()" class="bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold px-5 py-2 rounded-xl transition">
                     Fechar
                 </button>
             </div>
@@ -186,203 +262,377 @@
     </div>
 
     <script>
-        var URL_API = "https://script.google.com/macros/s/AKfycbyN0w7YVnTzjVyXFyKcUaguw4j-KDOk_Tlt7MueC3DdnbNrenk_rxaqx-ZffXnJFkDCFg/exec";
-        var viagensAtivasCache = [];
+        const URL_API = "https://script.google.com/macros/s/AKfycbyN0w7YVnTzjVyXFyKcUaguw4j-KDOk_Tlt7MueC3DdnbNrenk_rxaqx-ZffXnJFkDCFg/exec";
 
-        function carregarDadosDashboard() {
-            fetch(URL_API + "?action=obterDadosDashboard")
-                .then(function(resposta) {
-                    return resposta.json();
-                })
-                .then(function(dados) {
-                    viagensAtivasCache = dados.viagensEmCurso || [];
-                    document.getElementById('qtd-em-curso').innerText = viagensAtivasCache.length;
+        let estadoPainel = {
+            viagensEmCurso: [],
+            kmMesAtual: 0,
+            totalKmGeral: 0,
+            alertasOleo: [],
+            kmPorFrota: [],
+            ranking: [],
+            filtroOleoAtual: "todos"
+        };
 
-                    var kmMes = Number(dados.kmMesAtual) || 0;
-                    document.getElementById('km-mes-atual').innerText = Math.round(kmMes).toLocaleString('pt-BR') + " km";
-
-                    var totalKm = Number(dados.totalKmGeral) || 0;
-                    document.getElementById('total-km-geral').innerText = Math.round(totalKm).toLocaleString('pt-BR') + " km";
-
-                    var alertas = dados.alertasOleo || [];
-                    document.getElementById('qtd-alertas-oleo').innerText = alertas.length;
-                    
-                    renderizarAlertasOleo(alertas);
-                    renderizarRanking(dados.ranking || []);
-                    renderizarKmFrota(dados.kmPorFrota || []);
-                })
-                .catch(function(erro) {
-                    console.error("Erro ao carregar dados do dashboard:", erro);
-                });
+        function formatarKm(valor) {
+            const num = Math.round(Number(valor) || 0);
+            return num.toLocaleString("pt-BR") + " km";
         }
 
-        function navegarPara(secao) {
-            ['geral', 'oleo', 'frotas', 'motoristas'].forEach(function(s) {
-                document.getElementById('sec-' + s).classList.add('hidden');
-                var navBtn = document.getElementById('nav-' + s);
-                if (navBtn) {
-                    navBtn.className = "w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-semibold text-sm text-blue-200 hover:bg-blue-800 hover:text-white transition";
+        function definirStatusConexao(tipo, mensagem) {
+            const dot = document.getElementById("indicador-status");
+            const txt = document.getElementById("texto-status");
+            txt.innerText = mensagem;
+
+            if (tipo === "ok") {
+                dot.className = "inline-block w-2.5 h-2.5 rounded-full bg-green-500";
+            } else if (tipo === "erro") {
+                dot.className = "inline-block w-2.5 h-2.5 rounded-full bg-red-600";
+            } else {
+                dot.className = "inline-block w-2.5 h-2.5 rounded-full bg-yellow-400";
+            }
+        }
+
+        function irParaSecao(secao) {
+            const secoes = ["geral", "oleo", "frotas", "motoristas"];
+            secoes.forEach(function(nome) {
+                document.getElementById("secao-" + nome).classList.toggle("hidden", nome !== secao);
+                const btn = document.getElementById("menu-" + nome);
+                if (btn) {
+                    if (nome === secao) {
+                        btn.className = btn.className.replace("text-blue-200 hover:bg-blue-800 hover:text-white", "bg-blue-800 text-white shadow");
+                        if (!btn.className.includes("bg-blue-800")) {
+                            btn.className += " bg-blue-800 text-white shadow";
+                        }
+                    } else {
+                        btn.className = btn.className.replace("bg-blue-800 text-white shadow", "text-blue-200 hover:bg-blue-800 hover:text-white");
+                    }
                 }
             });
-
-            document.getElementById('sec-' + secao).classList.remove('hidden');
-            var btnAtivo = document.getElementById('nav-' + secao);
-            if (btnAtivo) {
-                btnAtivo.className = "w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-semibold text-sm bg-blue-800 text-white shadow transition";
-            }
         }
 
-        function abrirModalAtivas() {
-            var container = document.getElementById('modal-lista-conteudo');
-            container.innerHTML = "";
+        function carregarPainel() {
+            const icone = document.getElementById("icone-sincronizar");
+            icone.classList.add("fa-spin");
+            definirStatusConexao("carregando", "Atualizando dados da planilha...");
 
-            if (viagensAtivasCache.length === 0) {
-                container.innerHTML = '<p class="text-sm text-gray-500 text-center py-4">Nenhuma frota em operação no momento.</p>';
-            } else {
-                viagensAtivasCache.forEach(function(v) {
-                    container.innerHTML += 
-                        '<div class="bg-gray-50 border p-4 rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center space-y-2 md:space-y-0 shadow-sm hover:bg-blue-50 transition">' +
-                            '<div>' +
-                                '<span class="font-extrabold text-blue-900 text-base">Frota ' + v.frota + '</span>' +
-                                '<p class="text-sm text-gray-700 font-medium mt-0.5"><i class="fa-solid fa-user text-blue-800 mr-1"></i> Motorista: ' + v.motorista + '</p>' +
-                                '<p class="text-sm text-gray-600"><i class="fa-solid fa-location-dot text-red-500 mr-1"></i> Destino: ' + v.destino + '</p>' +
-                            '</div>' +
-                            '<div class="text-right">' +
-                                '<span class="text-xs bg-blue-100 text-blue-900 px-3 py-1 rounded-full font-bold">KM Saída: ' + (v.kmSaida || 0).toLocaleString('pt-BR') + '</span>' +
-                            '</div>' +
-                        '</div>';
+            fetch(URL_API + "?action=obterDadosDashboard")
+                .then(function(res) {
+                    if (!res.ok) throw new Error("Falha HTTP " + res.status);
+                    return res.json();
+                })
+                .then(function(dados) {
+                    estadoPainel.viagensEmCurso = Array.isArray(dados.viagensEmCurso) ? dados.viagensEmCurso : [];
+                    estadoPainel.kmMesAtual = Number(dados.kmMesAtual) || 0;
+                    estadoPainel.totalKmGeral = Number(dados.totalKmGeral) || 0;
+                    estadoPainel.alertasOleo = Array.isArray(dados.alertasOleo) ? dados.alertasOleo : [];
+                    estadoPainel.kmPorFrota = Array.isArray(dados.kmPorFrota) ? dados.kmPorFrota : [];
+                    estadoPainel.ranking = Array.isArray(dados.ranking) ? dados.ranking : [];
+
+                    renderizarTudo();
+                    definirStatusConexao("ok", "Dados sincronizados com sucesso");
+                    document.getElementById("texto-ultima-sync").innerText =
+                        "Atualizado às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+                })
+                .catch(function(err) {
+                    console.error("Erro ao carregar painel:", err);
+                    definirStatusConexao("erro", "Erro ao consultar a API do DigiFrota");
+                })
+                .finally(function() {
+                    icone.classList.remove("fa-spin");
                 });
+        }
+
+        function classificarItemOleo(item) {
+            const kmFaltam = Number(item.kmFaltam);
+            if (!isNaN(kmFaltam)) {
+                return kmFaltam <= 0 ? "vencido" : "atencao";
             }
-            document.getElementById('modal-ativas').classList.remove('hidden');
+            const statusTexto = String(item.status || "").toLowerCase();
+            return statusTexto.includes("venc") ? "vencido" : "atencao";
         }
 
-        function fecharModalAtivas() {
-            document.getElementById('modal-ativas').classList.add('hidden');
+        function renderizarTudo() {
+            const vencidos = estadoPainel.alertasOleo.filter(function(i) { return classificarItemOleo(i) === "vencido"; });
+            const atencao = estadoPainel.alertasOleo.filter(function(i) { return classificarItemOleo(i) === "atencao"; });
+
+            document.getElementById("kpi-em-curso").innerText = estadoPainel.viagensEmCurso.length;
+            document.getElementById("kpi-km-mes").innerText = formatarKm(estadoPainel.kmMesAtual);
+            document.getElementById("kpi-km-total").innerText = formatarKm(estadoPainel.totalKmGeral);
+            document.getElementById("kpi-alertas-oleo").innerText = estadoPainel.alertasOleo.length;
+            document.getElementById("kpi-oleo-detalhe").innerText =
+                vencidos.length + " vencidos • " + atencao.length + " atenção";
+
+            const badgeMenu = document.getElementById("badge-menu-oleo");
+            if (estadoPainel.alertasOleo.length > 0) {
+                badgeMenu.innerText = estadoPainel.alertasOleo.length;
+                badgeMenu.classList.remove("hidden");
+            } else {
+                badgeMenu.classList.add("hidden");
+            }
+
+            document.getElementById("resumo-oleo-topo").innerText =
+                estadoPainel.alertasOleo.length > 0
+                    ? "Óleo: " + vencidos.length + " vencido(s) e " + atencao.length + " em atenção"
+                    : "Manutenção de óleo sem alertas pendentes";
+
+            renderizarPreviaOleo(vencidos, atencao);
+            renderizarPreviaMotoristas(estadoPainel.ranking);
+            renderizarGradeOleo();
+            renderizarFrotas();
+            renderizarMotoristas();
         }
 
-        function renderizarRanking(ranking) {
-            var container = document.getElementById('lista-ranking-pagina');
-            container.innerHTML = "";
+        function renderizarPreviaOleo(vencidos, atencao) {
+            const container = document.getElementById("previa-oleo");
+            const combinados = vencidos.concat(atencao).slice(0, 4);
 
-            if (ranking.length === 0) {
-                container.innerHTML = '<p class="text-sm text-gray-500 text-center py-4">Nenhum registro de KM encontrado.</p>';
+            if (combinados.length === 0) {
+                container.innerHTML = '<p class="text-sm text-green-700 font-semibold py-4 text-center"><i class="fa-solid fa-circle-check mr-1"></i> Nenhum veículo pendente de óleo.</p>';
                 return;
             }
 
-            var maiorKm = Math.max.apply(null, ranking.map(function(item) {
-                return Number(item.km) || 0;
-            }));
-            if (maiorKm <= 0) maiorKm = 1;
+            container.innerHTML = combinados.map(function(item) {
+                const isVencido = classificarItemOleo(item) === "vencido";
+                const kmFaltam = Number(item.kmFaltam) || 0;
+                const badgeClass = isVencido ? "bg-red-600 text-white" : "bg-amber-500 text-white";
+                const detalhe = isVencido
+                    ? "Passou " + Math.abs(kmFaltam).toLocaleString("pt-BR") + " km"
+                    : "Faltam " + kmFaltam.toLocaleString("pt-BR") + " km";
 
-            ranking.forEach(function(item, index) {
-                var posicao = index + 1;
-                var medalha = posicao === 1 ? '🥇 ' : posicao === 2 ? '🥈 ' : posicao === 3 ? '🥉 ' : '#' + posicao + ' ';
-                var kmNum = Math.round(Number(item.km) || 0);
-                var percentual = Math.max(4, Math.min(100, Math.round((kmNum / maiorKm) * 100)));
+                return (
+                    '<div class="flex items-center justify-between p-3 rounded-xl border ' +
+                    (isVencido ? "bg-red-50 border-red-200" : "bg-amber-50 border-amber-200") + '">' +
+                        '<div>' +
+                            '<span class="font-extrabold text-blue-900 text-sm">Frota ' + (item.frota || "-") + '</span>' +
+                            '<span class="block text-xs text-gray-600">' + detalhe + '</span>' +
+                        '</div>' +
+                        '<span class="' + badgeClass + ' text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase">' +
+                            (isVencido ? "Vencido" : "Atenção") +
+                        '</span>' +
+                    '</div>'
+                );
+            }).join("");
+        }
 
-                container.innerHTML += 
-                    '<div class="p-3.5 bg-gray-50 rounded-xl border space-y-2">' +
-                        '<div class="flex justify-between items-center">' +
-                            '<span class="font-bold text-gray-800 text-sm">' + medalha + item.motorista + '</span>' +
-                            '<span class="bg-green-100 text-green-800 font-extrabold text-xs px-3 py-1 rounded-full">' + kmNum.toLocaleString('pt-BR') + ' km</span>' +
+        function renderizarPreviaMotoristas(ranking) {
+            const container = document.getElementById("previa-motoristas");
+            const top5 = ranking.slice(0, 5);
+
+            if (top5.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray-400 py-4 text-center">Sem registros de motoristas.</p>';
+                return;
+            }
+
+            const maxKm = Math.max.apply(null, top5.map(function(m) { return Number(m.km) || 0; })) || 1;
+
+            container.innerHTML = top5.map(function(m, idx) {
+                const km = Math.round(Number(m.km) || 0);
+                const pct = Math.max(5, Math.min(100, Math.round((km / maxKm) * 100)));
+                return (
+                    '<div class="space-y-1">' +
+                        '<div class="flex justify-between text-xs font-bold">' +
+                            '<span class="text-gray-800">#' + (idx + 1) + ' ' + (m.motorista || "-") + '</span>' +
+                            '<span class="text-green-700">' + km.toLocaleString("pt-BR") + ' km</span>' +
                         '</div>' +
-                        '<div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">' +
-                            '<div class="bg-green-600 h-2.5 rounded-full transition-all duration-300" style="width: ' + percentual + '%"></div>' +
+                        '<div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">' +
+                            '<div class="bg-green-600 h-2 rounded-full" style="width:' + pct + '%"></div>' +
                         '</div>' +
-                    '</div>';
+                    '</div>'
+                );
+            }).join("");
+        }
+
+        function filtrarOleo(tipo) {
+            estadoPainel.filtroOleoAtual = tipo;
+            ["todos", "vencido", "atencao"].forEach(function(chave) {
+                const btn = document.getElementById("filtro-oleo-" + chave);
+                if (chave === tipo) {
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-900 text-white shadow transition";
+                } else {
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition";
+                }
             });
+            renderizarGradeOleo();
         }
 
-        function renderizarKmFrota(frotas) {
-            var container = document.getElementById('lista-km-frota');
-            container.innerHTML = "";
+        function renderizarGradeOleo() {
+            const container = document.getElementById("grade-oleo");
+            const filtro = estadoPainel.filtroOleoAtual;
 
-            if (frotas.length === 0) {
-                container.innerHTML = '<p class="text-sm text-gray-500 text-center py-4">Nenhum registro por frota encontrado.</p>';
-                return;
-            }
-
-            var maiorKm = Math.max.apply(null, frotas.map(function(item) {
-                return Number(item.km) || 0;
-            }));
-            if (maiorKm <= 0) maiorKm = 1;
-
-            frotas.forEach(function(item) {
-                var kmNum = Math.round(Number(item.km) || 0);
-                var percentual = Math.max(4, Math.min(100, Math.round((kmNum / maiorKm) * 100)));
-
-                container.innerHTML += 
-                    '<div class="p-3.5 bg-gray-50 rounded-xl border space-y-2">' +
-                        '<div class="flex justify-between items-center">' +
-                            '<span class="font-bold text-blue-900 text-sm"><i class="fa-solid fa-truck text-blue-700 mr-2"></i>Frota ' + item.frota + '</span>' +
-                            '<span class="bg-blue-100 text-blue-900 font-extrabold text-xs px-3 py-1 rounded-full">' + kmNum.toLocaleString('pt-BR') + ' km</span>' +
-                        '</div>' +
-                        '<div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">' +
-                            '<div class="bg-blue-900 h-2.5 rounded-full transition-all duration-300" style="width: ' + percentual + '%"></div>' +
-                        '</div>' +
-                    '</div>';
+            const lista = estadoPainel.alertasOleo.filter(function(item) {
+                if (filtro === "todos") return true;
+                return classificarItemOleo(item) === filtro;
             });
-        }
 
-        function renderizarAlertasOleo(alertas) {
-            var container = document.getElementById('lista-alertas-oleo-pagina');
-            container.innerHTML = "";
-
-            if (!alertas || alertas.length === 0) {
-                container.innerHTML = '<p class="text-sm text-green-600 font-semibold text-center py-4 col-span-full"><i class="fa-solid fa-circle-check mr-1"></i> Toda a frota está com a manutenção de óleo em dia!</p>';
+            if (lista.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray-500 col-span-full text-center py-8 bg-white rounded-2xl border">Nenhum veículo encontrado para este filtro.</p>';
                 return;
             }
 
-            alertas.forEach(function(item) {
-                var kmFaltamNum = Number(item.kmFaltam) || 0;
-                var kmAtualNum = Number(item.kmAtual) || 0;
-                var isVencido = kmFaltamNum <= 0;
-                
-                var corBorda = isVencido ? 'border-red-600 bg-red-50' : 'border-amber-500 bg-amber-50';
-                var corBadge = isVencido ? 'bg-red-600 text-white' : 'bg-amber-500 text-white';
-                var textoStatus = isVencido ? 'Ultrapassado em ' + Math.abs(kmFaltamNum).toLocaleString('pt-BR') + ' km' : 'Faltam ' + kmFaltamNum.toLocaleString('pt-BR') + ' km';
+            container.innerHTML = lista.map(function(item) {
+                const isVencido = classificarItemOleo(item) === "vencido";
+                const kmAtual = Number(item.kmAtual) || 0;
+                const kmFaltam = Number(item.kmFaltam) || 0;
 
-                container.innerHTML += 
-                    '<div class="border-2 ' + corBorda + ' p-5 rounded-2xl shadow-md flex flex-col justify-between space-y-4">' +
-                        '<div class="flex justify-between items-start">' +
+                const cardClass = isVencido ? "border-red-600 bg-red-50" : "border-amber-500 bg-amber-50";
+                const badgeClass = isVencido ? "bg-red-600 text-white" : "bg-amber-500 text-white";
+                const situacaoTexto = isVencido
+                    ? "Vencido há " + Math.abs(kmFaltam).toLocaleString("pt-BR") + " km"
+                    : "Faltam " + kmFaltam.toLocaleString("pt-BR") + " km";
+
+                return (
+                    '<div class="border-2 ' + cardClass + ' p-5 rounded-2xl shadow-sm flex flex-col justify-between space-y-4">' +
+                        '<div class="flex items-start justify-between">' +
                             '<div>' +
-                                '<span class="text-xs uppercase font-bold tracking-wider text-gray-500">Veículo / Frota</span>' +
-                                '<h3 class="text-lg font-extrabold text-blue-900">Frota ' + (item.frota || 'N/D') + '</h3>' +
+                                '<span class="text-xs font-bold uppercase text-gray-500">Veículo</span>' +
+                                '<h3 class="text-lg font-extrabold text-blue-900">Frota ' + (item.frota || "N/D") + '</h3>' +
                             '</div>' +
-                            '<span class="' + corBadge + ' font-bold text-xs px-3 py-1 rounded-lg uppercase shadow-sm">' + (isVencido ? 'VENCIDO' : 'ATENÇÃO') + '</span>' +
+                            '<span class="' + badgeClass + ' text-xs font-extrabold px-3 py-1 rounded-lg uppercase">' +
+                                (isVencido ? "Vencido" : "Atenção") +
+                            '</span>' +
                         '</div>' +
-                        '<div class="space-y-1 bg-white p-3 rounded-xl shadow-inner border">' +
-                            '<div class="flex justify-between text-xs text-gray-600">' +
+                        '<div class="bg-white p-3 rounded-xl border space-y-1.5 text-xs">' +
+                            '<div class="flex justify-between text-gray-600">' +
                                 '<span>KM Atual:</span>' +
-                                '<span class="font-bold text-gray-800">' + kmAtualNum.toLocaleString('pt-BR') + ' km</span>' +
+                                '<span class="font-bold text-gray-900">' + kmAtual.toLocaleString("pt-BR") + ' km</span>' +
                             '</div>' +
-                            '<div class="flex justify-between text-xs text-gray-600 pt-1 border-t">' +
-                                '<span>Situação Troca:</span>' +
-                                '<span class="font-bold ' + (isVencido ? 'text-red-600' : 'text-amber-600') + '">' + textoStatus + '</span>' +
+                            '<div class="flex justify-between text-gray-600 pt-1.5 border-t">' +
+                                '<span>Status:</span>' +
+                                '<span class="font-extrabold ' + (isVencido ? "text-red-600" : "text-amber-700") + '">' + situacaoTexto + '</span>' +
                             '</div>' +
                         '</div>' +
-                    '</div>';
+                    '</div>'
+                );
+            }).join("");
+        }
+
+        function renderizarFrotas() {
+            const container = document.getElementById("lista-frotas");
+            const termo = (document.getElementById("busca-frota").value || "").trim().toLowerCase();
+
+            const filtradas = estadoPainel.kmPorFrota.filter(function(item) {
+                return String(item.frota || "").toLowerCase().includes(termo);
             });
-        } 
+
+            if (filtradas.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray-400 text-center py-6">Nenhuma frota encontrada.</p>';
+                return;
+            }
+
+            const maxKm = Math.max.apply(null, filtradas.map(function(i) { return Number(i.km) || 0; })) || 1;
+
+            container.innerHTML = filtradas.map(function(item) {
+                const km = Math.round(Number(item.km) || 0);
+                const pct = Math.max(4, Math.min(100, Math.round((km / maxKm) * 100)));
+
+                return (
+                    '<div class="p-3.5 rounded-xl bg-gray-50 border space-y-2">' +
+                        '<div class="flex items-center justify-between">' +
+                            '<span class="font-bold text-blue-900 text-sm"><i class="fa-solid fa-truck mr-2 text-blue-700"></i>Frota ' + (item.frota || "-") + '</span>' +
+                            '<span class="bg-blue-100 text-blue-900 text-xs font-extrabold px-3 py-1 rounded-full">' + km.toLocaleString("pt-BR") + ' km</span>' +
+                        '</div>' +
+                        '<div class="w-full bg-gray-200 h-2.5 rounded-full overflow-hidden">' +
+                            '<div class="bg-blue-900 h-2.5 rounded-full" style="width:' + pct + '%"></div>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }).join("");
+        }
+
+        function renderizarMotoristas() {
+            const container = document.getElementById("lista-motoristas");
+            const termo = (document.getElementById("busca-motorista").value || "").trim().toLowerCase();
+
+            const filtrados = estadoPainel.ranking.filter(function(item) {
+                return String(item.motorista || "").toLowerCase().includes(termo);
+            });
+
+            if (filtrados.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray-400 text-center py-6">Nenhum motorista encontrado.</p>';
+                return;
+            }
+
+            const maxKm = Math.max.apply(null, filtrados.map(function(i) { return Number(i.km) || 0; })) || 1;
+
+            container.innerHTML = filtrados.map(function(item, idx) {
+                const pos = idx + 1;
+                const iconePos = pos === 1 ? "🥇 " : pos === 2 ? "🥈 " : pos === 3 ? "🥉 " : "#" + pos + " ";
+                const km = Math.round(Number(item.km) || 0);
+                const pct = Math.max(4, Math.min(100, Math.round((km / maxKm) * 100)));
+
+                return (
+                    '<div class="p-3.5 rounded-xl bg-gray-50 border space-y-2">' +
+                        '<div class="flex items-center justify-between">' +
+                            '<span class="font-bold text-gray-800 text-sm">' + iconePos + (item.motorista || "-") + '</span>' +
+                            '<span class="bg-green-100 text-green-800 text-xs font-extrabold px-3 py-1 rounded-full">' + km.toLocaleString("pt-BR") + ' km</span>' +
+                        '</div>' +
+                        '<div class="w-full bg-gray-200 h-2.5 rounded-full overflow-hidden">' +
+                            '<div class="bg-green-600 h-2.5 rounded-full" style="width:' + pct + '%"></div>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }).join("");
+        }
+
+        function abrirModalOperacao() {
+            document.getElementById("busca-operacao").value = "";
+            renderizarModalOperacao();
+            document.getElementById("modal-operacao").classList.remove("hidden");
+        }
+
+        function fecharModalOperacao() {
+            document.getElementById("modal-operacao").classList.add("hidden");
+        }
+
+        function renderizarModalOperacao() {
+            const container = document.getElementById("conteudo-modal-operacao");
+            const termo = (document.getElementById("busca-operacao").value || "").trim().toLowerCase();
+
+            const lista = estadoPainel.viagensEmCurso.filter(function(v) {
+                const texto = [v.frota, v.motorista, v.destino].join(" ").toLowerCase();
+                return texto.includes(termo);
+            });
+
+            if (lista.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray-400 text-center py-6">Nenhuma viagem em andamento encontrada.</p>';
+                return;
+            }
+
+            container.innerHTML = lista.map(function(v) {
+                const kmSaida = Number(v.kmSaida) || 0;
+                return (
+                    '<div class="p-4 rounded-xl bg-gray-50 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">' +
+                        '<div>' +
+                            '<span class="font-extrabold text-blue-900 text-base">Frota ' + (v.frota || "-") + '</span>' +
+                            '<p class="text-sm text-gray-700 font-medium mt-0.5"><i class="fa-solid fa-user text-blue-800 mr-1"></i> ' + (v.motorista || "-") + '</p>' +
+                            '<p class="text-xs text-gray-600 mt-0.5"><i class="fa-solid fa-location-dot text-red-500 mr-1"></i> ' + (v.destino || "-") + '</p>' +
+                        '</div>' +
+                        '<span class="bg-blue-100 text-blue-900 text-xs font-extrabold px-3 py-1.5 rounded-full self-start sm:self-center">' +
+                            'KM Saída: ' + kmSaida.toLocaleString("pt-BR") +
+                        '</span>' +
+                    '</div>'
+                );
+            }).join("");
+        }
 
         document.addEventListener("DOMContentLoaded", function() {
-            var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
-            document.getElementById('data-hoje').innerText = new Date().toLocaleDateString('pt-BR', options);
-            
-            document.getElementById('btn-atualizar').addEventListener('click', carregarDadosDashboard);
-            document.getElementById('card-em-curso').addEventListener('click', abrirModalAtivas);
-            document.getElementById('btn-fechar-modal').addEventListener('click', fecharModalAtivas);
-            document.getElementById('btn-fechar-modal-x').addEventListener('click', fecharModalAtivas);
-
-            document.getElementById('modal-ativas').addEventListener('click', function(e) {
-                if (e.target === this) fecharModalAtivas();
+            document.getElementById("texto-data-atual").innerText = new Date().toLocaleDateString("pt-BR", {
+                weekday: "short",
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
             });
 
-            document.addEventListener('keydown', function(e) {
-                if (e.key === "Escape") fecharModalAtivas();
+            document.getElementById("modal-operacao").addEventListener("click", function(e) {
+                if (e.target === this) fecharModalOperacao();
             });
 
-            carregarDadosDashboard();
+            document.addEventListener("keydown", function(e) {
+                if (e.key === "Escape") fecharModalOperacao();
+            });
+
+            carregarPainel();
         });
     </script>
 </body>
